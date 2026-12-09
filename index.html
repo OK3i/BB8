@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Цветные коды робота B8: Цифровая раскраска (v2.0)</title>
+  <style>
+    :root {
+      --bg-sky: #eef6ff;
+      --card-bg: #ffffff;
+      --ink: #1e293b;
+      --muted: #526071;
+      --border: #dbeafe;
+      --code-1: #2563eb; /* 1 - синий */
+      --code-2: #f97316; /* 2 - оранжевый */
+      --code-3: #facc15; /* 3 - жёлтый */
+      --code-4: #16a34a; /* 4 - зелёный */
+      --accent: #4f46e5;
+      --success: #15803d;
+      --warn: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #fef9c3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+      padding: 22px;
+      border: 2px solid #e2e8f0;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+
+    .title-block p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .version-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .progress-box {
+      min-width: 220px;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.3s ease;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .step-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .step-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-chip {
+      background: #ffffff;
+      border: 1px solid #a5b4fc;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 600;
+      color: #1e1b4b;
+    }
+
+    .b8-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .b8-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: #1e293b;
+      color: #38bdf8;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      border: 3px solid #facc15;
+    }
+
+    .b8-text {
+      flex: 1;
+      font-size: 0.98rem;
+      line-height: 1.4;
+    }
+
+    .btn-small {
+      border: none;
+      background: #f59e0b;
+      color: #fff;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .btn-small:hover { background: #d97706; }
+
+    .btn-reset {
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+      background: #f1f5f9;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .code-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .code-btn:hover { transform: translateY(-2px); }
+    .code-btn.selected {
+      border-color: #0f172a;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+      background: #ffffff;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .swatch[data-code="1"] { background: var(--code-1); }
+    .swatch[data-code="2"] { background: var(--code-2); }
+    .swatch[data-code="3"] { background: var(--code-3); color: #1e293b; text-shadow: none; }
+    .swatch[data-code="4"] { background: var(--code-4); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .canvas-card, .info-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .remaining-pill {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .zone {
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .zone:hover { filter: brightness(0.96); }
+
+    .zone-label {
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 16px;
+      fill: #0f172a;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .shake {
+      animation: shakeAnim 0.35s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .quiz-box {
+      display: none;
+    }
+
+    .quiz-box.active {
+      display: block;
+    }
+
+    .q-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .q-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .opt-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .opt-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .opt-btn.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .summary-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px 0;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .summary-item {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .banner-done {
+      margin-top: 16px;
+      background: #dcfce7;
+      border: 2px solid #86efac;
+      color: #14532d;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .banner-done.show { display: block; }
+
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; }
+      .legend { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>Цветные коды робота B8 <span class="version-badge">v2.0</span></h1>
+        <p>Учебник «Цифровое образование» (1 класс, стр. 7) — цифры могут представлять цвет</p>
+      </div>
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>Общий прогресс</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="scene1">1. Домик и робот B8</button>
+      <button class="tab-btn" data-tab="scene2">2. Ракета B8</button>
+      <button class="tab-btn" data-tab="quiz">3. Мини-викторина</button>
+    </div>
+
+    <div class="step-banner">
+      <div class="step-chips">
+        <span class="step-chip">Шаг 1: выбери код цвета</span>
+        <span class="step-chip">Шаг 2: нажми на нужную часть рисунка</span>
+      </div>
+      <div>
+        <strong>Выбран код:</strong>
+        <span id="activeCodeLabel">1 — синий</span>
+      </div>
+    </div>
+
+    <div class="b8-bar">
+      <div class="b8-avatar">B8</div>
+      <div class="b8-text" id="b8Message">
+        Привет! Я робот B8. Выбери цифру-код цвета (1–4) и нажми на подходящую часть рисунка. Цифры помогают хранить информацию!
+      </div>
+      <button class="btn-small" id="hintBtn">Подсказка B8</button>
+    </div>
+
+    <div id="coloringView">
+      <div class="legend" id="legend">
+        <button class="code-btn selected" data-code="1"><span class="swatch" data-code="1">1</span><span>синий</span></button>
+        <button class="code-btn" data-code="2"><span class="swatch" data-code="2">2</span><span>оранжевый</span></button>
+        <button class="code-btn" data-code="3"><span class="swatch" data-code="3">3</span><span>жёлтый</span></button>
+        <button class="code-btn" data-code="4"><span class="swatch" data-code="4">4</span><span>зелёный</span></button>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas-card">
+          <div class="card-header-row">
+            <span class="remaining-pill" id="remainingBadge">Осталось раскрасить: 6</span>
+            <button class="btn-reset" id="resetSceneBtn">Очистить рисунок</button>
+          </div>
+          <svg id="scene1" viewBox="0 0 420 280" aria-label="Домик и солнышко">
+            <rect class="zone" data-code="1" data-name="небо" x="0" y="0" width="420" height="205" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="65" y="45">1</text>
+
+            <circle class="zone" data-code="3" data-name="солнышко" cx="355" cy="55" r="32" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="355" y="55">3</text>
+
+            <rect class="zone" data-code="4" data-name="поляна" x="0" y="205" width="420" height="75" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="210" y="245">4</text>
+
+            <polygon class="zone" data-code="2" data-name="крыша домика" points="110,130 205,65 300,130" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="205" y="108">2</text>
+
+            <rect class="zone" data-code="3" data-name="стены домика" x="130" y="130" width="150" height="75" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="205" y="170">3</text>
+
+            <rect class="zone" data-code="1" data-name="окошко" x="182" y="148" width="46" height="36" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="205" y="166">1</text>
+          </svg>
+
+          <svg id="scene2" viewBox="0 0 420 280" style="display:none;" aria-label="Ракета B8">
+            <rect class="zone" data-code="1" data-name="космос" x="0" y="0" width="420" height="280" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="55" y="45">1</text>
+
+            <polygon class="zone" data-code="2" data-name="нос ракеты" points="210,25 165,95 255,95" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="210" y="72">2</text>
+
+            <rect class="zone" data-code="3" data-name="корпус ракеты" x="165" y="95" width="90" height="110" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="210" y="180">3</text>
+
+            <circle class="zone" data-code="1" data-name="иллюминатор" cx="210" cy="130" r="22" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="210" y="130">1</text>
+
+            <polygon class="zone" data-code="4" data-name="левое крыло" points="165,155 120,205 165,205" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="148" y="188">4</text>
+
+            <polygon class="zone" data-code="4" data-name="правое крыло" points="255,155 300,205 255,205" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <text class="zone-label" x="272" y="188">4</text>
+          </svg>
+        </div>
+
+        <div class="info-card">
+          <h3 style="margin-top:0;">Сводка выполнения</h3>
+          <ul class="summary-list">
+            <li class="summary-item"><span>1. Домик и робот B8</span><span id="sumScene1">0 / 6</span></li>
+            <li class="summary-item"><span>2. Ракета B8</span><span id="sumScene2">0 / 6</span></li>
+            <li class="summary-item"><span>3. Мини-викторина</span><span id="sumQuiz">0 / 2</span></li>
+          </ul>
+          <p style="margin:0; font-size:0.88rem; color:var(--muted);">
+            <strong>Правило из учебника:</strong> цифра — это цифровой код. Компьютер понимает числа и по ним выводит нужный цвет или картинку.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-box" id="quizView">
+      <div class="q-card" data-q="1">
+        <div><strong>Вопрос 1.</strong> Как называется информация, представленная с помощью цифр?</div>
+        <div class="q-options">
+          <button class="opt-btn" data-correct="true">Цифровой информацией (данными)</button>
+          <button class="opt-btn" data-correct="false">Только звуковым письмом</button>
+        </div>
+      </div>
+
+      <div class="q-card" data-q="2">
+        <div><strong>Вопрос 2.</strong> Какому цвету соответствует цифра <strong>4</strong> в нашем задании?</div>
+        <div class="q-options">
+          <button class="opt-btn" data-correct="false">Синему</button>
+          <button class="opt-btn" data-correct="true">Зелёному</button>
+          <button class="opt-btn" data-correct="false">Оранжевому</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner-done" id="doneBanner">
+      Отлично! Все задания по кодам информации выполнены. Ты помог роботу B8 декодировать цвета с помощью цифр!
+    </div>
+  </div>
+
+  <script>
+    const colorMap = {
+      "1": { name: "синий", hex: "#60a5fa" },
+      "2": { name: "оранжевый", hex: "#fb923c" },
+      "3": { name: "жёлтый", hex: "#fde047" },
+      "4": { name: "зелёный", hex: "#4ade80" }
+    };
+
+    let selectedCode = "1";
+    let currentTab = "scene1";
+    const quizAnswered = { "1": false, "2": false };
+
+    const b8Message = document.getElementById("b8Message");
+    const activeCodeLabel = document.getElementById("activeCodeLabel");
+    const remainingBadge = document.getElementById("remainingBadge");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const doneBanner = document.getElementById("doneBanner");
+    const sumScene1 = document.getElementById("sumScene1");
+    const sumScene2 = document.getElementById("sumScene2");
+    const sumQuiz = document.getElementById("sumQuiz");
+
+    function updateActiveCodeUI() {
+      activeCodeLabel.textContent = `${selectedCode} — ${colorMap[selectedCode].name}`;
+    }
+
+    document.querySelectorAll(".code-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".code-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedCode = btn.dataset.code;
+        updateActiveCodeUI();
+        b8Message.textContent = `Выбран код ${selectedCode} (${colorMap[selectedCode].name}). Теперь нажми на часть рисунка с цифрой ${selectedCode}!`;
+      });
+    });
+
+    function countColored(sceneId) {
+      const zones = document.querySelectorAll(`#${sceneId} .zone`);
+      let done = 0;
+      zones.forEach(z => {
+        if (z.dataset.done === "true") done++;
+      });
+      return { done, total: zones.length };
+    }
+
+    function resetScene(sceneId) {
+      const zones = document.querySelectorAll(`#${sceneId} .zone`);
+      zones.forEach(z => {
+        z.setAttribute("fill", "#f8fafc");
+        z.dataset.done = "false";
+        z.classList.remove("shake");
+      });
+      updateProgress();
+      b8Message.textContent = `Рисунок очищен! Выбери код (1–4) и раскрась его заново.`;
+    }
+
+    document.getElementById("resetSceneBtn").addEventListener("click", () => {
+      if (currentTab === "scene1" || currentTab === "scene2") {
+        resetScene(currentTab);
+      }
+    });
+
+    function updateProgress() {
+      const s1 = countColored("scene1");
+      const s2 = countColored("scene2");
+      const qDone = Object.values(quizAnswered).filter(Boolean).length;
+      const qTotal = 2;
+
+      sumScene1.textContent = `${s1.done} / ${s1.total}`;
+      sumScene2.textContent = `${s2.done} / ${s2.total}`;
+      sumQuiz.textContent = `${qDone} / ${qTotal}`;
+
+      if (currentTab === "scene1") {
+        remainingBadge.textContent = `Осталось раскрасить: ${s1.total - s1.done}`;
+      } else if (currentTab === "scene2") {
+        remainingBadge.textContent = `Осталось раскрасить: ${s2.total - s2.done}`;
+      }
+
+      const totalSteps = s1.total + s2.total + qTotal;
+      const completedSteps = s1.done + s2.done + qDone;
+      const pct = Math.round((completedSteps / totalSteps) * 100);
+
+      progressFill.style.width = `${pct}%`;
+      progressText.textContent = `${pct}%`;
+
+      if (completedSteps === totalSteps) {
+        doneBanner.classList.add("show");
+      } else {
+        doneBanner.classList.remove("show");
+      }
+    }
+
+    document.querySelectorAll(".zone").forEach(zone => {
+      zone.addEventListener("click", () => {
+        const expectedCode = zone.dataset.code;
+        const partName = zone.dataset.name;
+        if (selectedCode === expectedCode) {
+          zone.setAttribute("fill", colorMap[expectedCode].hex);
+          zone.dataset.done = "true";
+          b8Message.textContent = `Верно! «${partName}» имеет код ${expectedCode} — это ${colorMap[expectedCode].name} цвет.`;
+          updateProgress();
+        } else {
+          zone.classList.remove("shake");
+          void zone.offsetWidth;
+          zone.classList.add("shake");
+          b8Message.textContent = `Почти! Для части «${partName}» нужна цифра ${expectedCode} (${colorMap[expectedCode].name}), а сейчас выбран код ${selectedCode}.`;
+        }
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentTab = tab.dataset.tab;
+
+        const coloringView = document.getElementById("coloringView");
+        const quizView = document.getElementById("quizView");
+        const scene1 = document.getElementById("scene1");
+        const scene2 = document.getElementById("scene2");
+
+        if (currentTab === "quiz") {
+          coloringView.style.display = "none";
+          quizView.classList.add("active");
+          b8Message.textContent = "Ответь на вопросы викторины, чтобы проверить, как цифры помогают работать с информацией!";
+        } else {
+          coloringView.style.display = "block";
+          quizView.classList.remove("active");
+          scene1.style.display = currentTab === "scene1" ? "block" : "none";
+          scene2.style.display = currentTab === "scene2" ? "block" : "none";
+          b8Message.textContent = currentTab === "scene1"
+            ? "Карточка 1: «Домик и робот B8». Найди на рисунке цифры 1, 2, 3 и 4."
+            : "Карточка 2: «Ракета B8». Раскрась ракету и космос по цифровым кодам!";
+          updateProgress();
+        }
+      });
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      if (currentTab === "quiz") {
+        b8Message.textContent = "Подсказка B8: вспомни страницу 6–7 учебника — числа, представляющие информацию, называют данными или цифровой информацией.";
+        return;
+      }
+      const activeSceneId = currentTab === "scene1" ? "scene1" : "scene2";
+      const nextZone = Array.from(document.querySelectorAll(`#${activeSceneId} .zone`)).find(z => z.dataset.done !== "true");
+      if (nextZone) {
+        const c = nextZone.dataset.code;
+        b8Message.textContent = `Подсказка B8: выбери код ${c} (${colorMap[c].name}) и нажми на область «${nextZone.dataset.name}» с цифрой ${c}.`;
+      } else {
+        b8Message.textContent = "На этой карточке уже раскрашены все части! Переходи к следующему этапу.";
+      }
+    });
+
+    document.querySelectorAll(".q-card").forEach(card => {
+      const qNum = card.dataset.q;
+      card.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const isCorrect = btn.dataset.correct === "true";
+          card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+          if (isCorrect) {
+            btn.classList.add("correct");
+            quizAnswered[qNum] = true;
+            b8Message.textContent = "Молодец! Ответ верный.";
+            updateProgress();
+          } else {
+            btn.classList.add("wrong");
+            b8Message.textContent = "Попробуй ещё раз — подсказка рядом с текстом вопроса!";
+          }
+        });
+      });
+    });
+
+    updateActiveCodeUI();
+    updateProgress();
+  </script>
+</body>
+</html>
